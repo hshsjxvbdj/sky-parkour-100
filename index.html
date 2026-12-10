@@ -6,6 +6,11 @@
 <meta name="theme-color" content="#7fd4ff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>하늘색 100단계 파쿠르 · 바운스볼</title>
+<!-- 상장 글씨체 웹폰트: 화면을 막지 않게 비동기로 불러오고(media=print → all), 실패하면 시스템 폰트로 대체 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="certFontCss" rel="stylesheet" media="print" onload="this.media='all'"
+  href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Noto+Serif+KR:wght@400;700;900&family=Jua&family=Nanum+Pen+Script&display=swap">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#bfe9ff;
@@ -138,6 +143,18 @@
     background:#fff;font-family:inherit;font-size:14px;font-weight:900;color:#0b4a6b;outline:none;text-align:center;}
   .nameRow input:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.18);}
   .certWrap{border-radius:18px;overflow:hidden;box-shadow:0 14px 34px rgba(8,60,95,.22);background:#dff2ff;}
+  /* 상장 글씨체 선택 */
+  .fontRow{display:flex;align-items:center;gap:8px;margin:0 0 10px;}
+  .fontRow .fontLbl{font-size:11px;font-weight:800;color:#4b8ba9;white-space:nowrap;}
+  .fontBtns{flex:1;min-width:0;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;}
+  .fontBtn{padding:7px 2px 6px;border-radius:12px;border:1.5px solid #cbe9fb;background:#fff;cursor:pointer;
+    font-family:inherit;font-size:10.5px;font-weight:800;color:#2f7396;line-height:1.15;transition:.12s;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .fontBtn .fSample{display:block;font-size:14px;font-weight:400;line-height:1.15;margin-bottom:2px;color:#0369a1;}
+  .fontBtn:active{transform:scale(.96);}
+  .fontBtn.sel{border-color:#38bdf8;background:linear-gradient(180deg,#f0fbff,#dcf3ff);color:#0369a1;
+    box-shadow:0 0 0 2.5px rgba(56,189,248,.18);}
+  .fontBtn.sel .fSample{color:#0284c7;}
   #certCanvas{display:block;width:100%;height:auto;}
   /* 넓은 화면에서는 HUD · 조작버튼을 중앙 기둥 폭에 맞춤 */
   @media (min-width:760px){
@@ -215,7 +232,8 @@
 <div class="overlay" id="certScreen">
   <div class="card cert-card">
     <div class="head"><h2 id="certTitle">🏆 상장</h2><button class="closeX" data-close="certScreen">✕</button></div>
-    <div class="nameRow"><label for="nameInput">받는 사람</label><input id="nameInput" maxlength="10" value="김서우" placeholder="이름"></div>
+    <div class="nameRow"><label for="nameInput">받는 사람</label><input id="nameInput" maxlength="10" value="000" placeholder="000"></div>
+    <div class="fontRow"><span class="fontLbl">글씨체</span><div class="fontBtns" id="fontBtns"></div></div>
     <div class="certWrap"><canvas id="certCanvas" width="1000" height="1400"></canvas></div>
     <div class="row2">
       <button id="savePngBtn" class="big" style="margin-top:11px">💾 PNG로 저장</button>
@@ -278,7 +296,7 @@ window.addEventListener('orientationchange',function(){setTimeout(resize,120);})
 
 /* ===================== 저장 ===================== */
 var SAVE_KEY='sky_parkour_100_v1';
-var defaultSave={best:1,checkpoint:1,name:'김서우',mode:'jump',clears:[],last:{time:0,mistakes:0,date:''}};
+var defaultSave={best:1,checkpoint:1,name:'000',mode:'jump',certFont:'gothic',clears:[],last:{time:0,mistakes:0,date:''}};
 var save=JSON.parse(JSON.stringify(defaultSave));
 function loadSave(){
   try{
@@ -288,7 +306,8 @@ function loadSave(){
   save.best=clamp(parseInt(save.best,10)||1,1,LEVELS);
   save.checkpoint=clamp(parseInt(save.checkpoint,10)||1,1,LEVELS);
   if(save.mode!=='bounce')save.mode='jump';
-  if(typeof save.name!=='string'||!save.name.trim())save.name='김서우';
+  if(typeof save.name!=='string'||!save.name.trim()||save.name.trim()==='김서우'){save.name='000';if(typeof persistSave==='function')persistSave();}
+  if(typeof save.certFont!=='string'||!certFontExists(save.certFont))save.certFont='gothic';
   if(!Array.isArray(save.clears))save.clears=[];
   if(!save.last||typeof save.last!=='object')save.last={time:0,mistakes:0,date:''};
 }
@@ -1136,6 +1155,81 @@ function onClear(){
 /* ===================== 상장 ===================== */
 var certCanvas=document.getElementById('certCanvas');
 var certState={preview:true};
+
+/* ---- 상장 글씨체 ---- */
+var CERT_FONTS=[
+  {id:'gothic',name:'고딕',fam:'"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif',mul:1},
+  {id:'serif', name:'명조',fam:'"Noto Serif KR","Nanum Myeongjo","Batang","AppleMyungjo",serif',mul:1},
+  {id:'round', name:'동글',fam:'"Jua","Gaegu","Nanum Gothic",sans-serif',mul:1},
+  {id:'pen',   name:'손글씨',fam:'"Nanum Pen Script","Nanum Brush Script",cursive',mul:1.3}
+];
+function certFontExists(id){
+  for(var i=0;i<CERT_FONTS.length;i++){if(CERT_FONTS[i].id===id)return true;}
+  return false;
+}
+function certFont(id){
+  for(var i=0;i<CERT_FONTS.length;i++){if(CERT_FONTS[i].id===id)return CERT_FONTS[i];}
+  return CERT_FONTS[0];
+}
+function curCertFontId(){return certFontExists(save.certFont)?save.certFont:'gothic';}
+function buildFontButtons(){
+  var wrap=document.getElementById('fontBtns');
+  if(!wrap)return;
+  wrap.innerHTML='';
+  for(var i=0;i<CERT_FONTS.length;i++){
+    (function(f){
+      var b=document.createElement('button');
+      b.type='button';b.className='fontBtn';b.dataset.font=f.id;
+      var sp=document.createElement('span');
+      sp.className='fSample';sp.textContent='가나다';sp.style.fontFamily=f.fam;sp.style.fontSize=Math.round(14*(f.mul||1))+'px';
+      b.appendChild(sp);b.appendChild(document.createTextNode(f.name));
+      b.addEventListener('click',function(){setCertFont(f.id);});
+      wrap.appendChild(b);
+    })(CERT_FONTS[i]);
+  }
+  updateFontButtons();
+}
+function updateFontButtons(){
+  var wrap=document.getElementById('fontBtns');
+  if(!wrap)return;
+  for(var i=0;i<wrap.children.length;i++){
+    var b=wrap.children[i];
+    b.classList.toggle('sel',b.dataset.font===curCertFontId());
+  }
+}
+function applyFontToInput(){
+  var el=document.getElementById('nameInput');
+  if(el)el.style.fontFamily=certFont(curCertFontId()).fam;
+}
+function setCertFont(id){
+  save.certFont=certFontExists(id)?id:'gothic';
+  persistSave();
+  updateFontButtons();
+  applyFontToInput();
+  redrawCert();
+  loadCertFonts();
+}
+var certFontsBusy=false;
+function loadCertFonts(){
+  if(!document.fonts||!document.fonts.load)return;
+  var sample='가나다 000 100단계 파쿠르 정복 상장';
+  var specs=['900 64px "Noto Sans KR"','900 64px "Noto Serif KR"','400 64px "Jua"','400 64px "Nanum Pen Script"'];
+  var jobs=[];
+  for(var i=0;i<specs.length;i++){
+    try{ jobs.push(document.fonts.load(specs[i],sample)); }catch(e){}
+  }
+  function redrawIfOpen(){
+    var el=document.getElementById('certScreen');
+    if(el&&el.classList.contains('show'))redrawCert();
+  }
+  certFontsBusy=true;
+  Promise.all(jobs.map(function(p){return (p&&p.catch)?p.catch(function(){}):p;}))
+    .then(function(){certFontsBusy=false;redrawIfOpen();})
+    .catch(function(){certFontsBusy=false;});
+  if(document.fonts.ready&&document.fonts.ready.then){
+    try{document.fonts.ready.then(redrawIfOpen).catch(function(){});}catch(e){}
+  }
+}
 function dateISO(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function dateKR(){var d=new Date();return d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일';}
 function fmtTime(sec){
@@ -1148,8 +1242,12 @@ function fmtTime(sec){
 function drawCertificate(opts){
   var g=certCanvas.getContext('2d');
   var Wc=certCanvas.width,Hc=certCanvas.height;
-  var FAM='"Noto Sans CJK KR","Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif';
-  var name=(opts.name||'김서우').slice(0,10);
+  var CF=certFont(curCertFontId());
+  var FAM=CF.fam;
+  var FMUL=CF.mul||1;
+  var FS=function(n){return Math.round(n*FMUL);};
+  var certFit=function(txt,maxW,size,weight){return fitFont(g,txt,maxW,FS(size),weight,FAM);};
+  var name=(opts.name||'000').slice(0,10);
   var stageValue=opts.stageValue||'100단계';
   var timeValue=opts.timeValue||'-';
   var missValue=opts.missValue||'-';
@@ -1214,12 +1312,12 @@ function drawCertificate(opts){
   // 부제
   g.textAlign='center';g.textBaseline='alphabetic';
   g.fillStyle='#3d8cae';
-  g.font='700 20px '+FAM;
+  g.font='700 '+FS(20)+'px '+FAM;
   g.save();g.letterSpacing='5px';g.fillText('SKY PARKOUR · 100 FLOORS',500,272);g.restore();
 
   // 제목
   var title='100단계 파쿠르 정복 상장';
-  var ts=fitFont(g,title,820,60,'900',FAM);
+  var ts=certFit(title,820,60,'900');
   g.font='900 '+ts+'px '+FAM;
   g.fillStyle='#0b4a6b';
   g.fillText(title,500,352);
@@ -1232,7 +1330,7 @@ function drawCertificate(opts){
   g.beginPath();g.moveTo(500,372);g.lineTo(510,380);g.lineTo(500,388);g.lineTo(490,380);g.closePath();g.fill();
 
   // 받는 사람
-  g.font='700 22px '+FAM;
+  g.font='700 '+FS(22)+'px '+FAM;
   g.fillStyle='#5f93ae';
   g.fillText('받는 사람',500,438);
 
@@ -1240,7 +1338,7 @@ function drawCertificate(opts){
   rr(g,258,462,484,96,20);
   g.fillStyle='rgba(255,255,255,.78)';g.fill();
   g.strokeStyle='rgba(125,211,252,.9)';g.lineWidth=2.5;g.stroke();
-  var ns=fitFont(g,name,400,66,'900',FAM);
+  var ns=certFit(name,400,66,'900');
   g.font='900 '+ns+'px '+FAM;
   g.fillStyle='#06648f';
   g.fillText(name,500,532);
@@ -1249,7 +1347,7 @@ function drawCertificate(opts){
   g.beginPath();g.moveTo(320,556);g.lineTo(680,556);g.stroke();
 
   // 본문
-  g.font='500 27px '+FAM;
+  g.font='500 '+FS(27)+'px '+FAM;
   g.fillStyle='#17506e';
   g.fillText('위 사람은 하늘색 100단계 파쿠르 타워의 모든 층을',500,622);
   g.fillText('장애물과 바운스볼을 이겨내고 끝까지 올라 정복하였기에',500,666);
@@ -1270,28 +1368,28 @@ function drawCertificate(opts){
     bg2.addColorStop(1,'rgba(232,247,255,.9)');
     g.fillStyle=bg2;g.fill();
     g.strokeStyle='rgba(125,211,252,.85)';g.lineWidth=2;g.stroke();
-    g.font='700 19px '+FAM;
+    g.font='700 '+FS(19)+'px '+FAM;
     g.fillStyle='#6ba3bf';
     g.fillText(items[k].label,x0+bw/2,by+44);
-    var vs=fitFont(g,items[k].value,bw-30,34,'900',FAM);
+    var vs=certFit(items[k].value,bw-30,34,'900');
     g.font='900 '+vs+'px '+FAM;
     g.fillStyle='#0369a1';
     g.fillText(items[k].value,x0+bw/2,by+92);
   }
 
   // 날짜
-  g.font='500 28px '+FAM;
+  g.font='500 '+FS(28)+'px '+FAM;
   g.fillStyle='#2b6e8f';
   g.fillText(dateKR(),500,948);
 
   // 서명
   g.textAlign='left';
-  g.font='700 22px '+FAM;
+  g.font='700 '+FS(22)+'px '+FAM;
   g.fillStyle='#3d8cae';
   g.fillText('하늘색 파쿠르 클럽',118,1062);
   g.strokeStyle='rgba(2,132,199,.4)';g.lineWidth=2;
   g.beginPath();g.moveTo(118,1078);g.lineTo(392,1078);g.stroke();
-  g.font='500 17px '+FAM;
+  g.font='500 '+FS(17)+'px '+FAM;
   g.fillStyle='rgba(95,147,174,.95)';
   g.fillText('Kim Seowoo · Sky Parkour Club',118,1106);
 
@@ -1309,19 +1407,19 @@ function drawCertificate(opts){
   g.lineWidth=4;g.strokeStyle='rgba(255,255,255,.85)';g.stroke();
   g.beginPath();g.arc(sealX,sealY,sealR-13,0,TAU);g.strokeStyle='rgba(146,92,16,.45)';g.lineWidth=2;g.stroke();
   g.textAlign='center';
-  g.font='900 44px '+FAM;
+  g.font='900 '+certFit('정복',sealR*1.5,44,'900')+'px '+FAM;
   g.fillStyle='#7a4c08';
   g.fillText('정복',sealX,sealY+6);
-  g.font='800 16px '+FAM;
+  g.font='800 '+FS(16)+'px '+FAM;
   g.fillStyle='rgba(122,76,8,.8)';
   g.fillText('SKY 100',sealX,sealY+42);
-  g.font='700 15px '+FAM;
+  g.font='700 '+FS(15)+'px '+FAM;
   g.fillText('2026',sealX,sealY-42);
   g.restore();
 
   // 하단 문구
   g.textAlign='center';
-  g.font='600 17px '+FAM;
+  g.font='600 '+FS(17)+'px '+FAM;
   g.fillStyle='rgba(61,140,174,.85)';
   g.fillText('하늘색 100단계 파쿠르 · 100 / 100 FLOORS · '+name+' 님의 도전 기록',500,1322);
 
@@ -1330,7 +1428,7 @@ function drawCertificate(opts){
     g.save();
     g.translate(500,Hc/2+40);g.rotate(-0.28);
     g.textAlign='center';
-    g.font='900 96px '+FAM;
+    g.font='900 '+FS(96)+'px '+FAM;
     g.fillStyle='rgba(2,132,199,.10)';
     g.fillText('미리보기',0,0);
     g.restore();
@@ -1340,7 +1438,10 @@ function drawCertificate(opts){
 function openCertificate(preview){
   certState.preview=!!preview;
   var el=document.getElementById('nameInput');
-  el.value=save.name||'김서우';
+  el.value=save.name||'000';
+  updateFontButtons();
+  applyFontToInput();
+  loadCertFonts();
   var stats;
   if(preview){
     stats=(save.last&&save.last.time)?save.last:null;
@@ -1366,7 +1467,7 @@ function openCertificate(preview){
 }
 function redrawCert(){
   var el=document.getElementById('nameInput');
-  var nm=el.value.trim()||'김서우';
+  var nm=el.value.trim()||'000';
   if(certState.preview){
     var stats=(save.last&&save.last.time)?save.last:null;
     drawCertificate({name:nm,stageValue:'100단계',timeValue:stats?fmtTime(stats.time):'-',
@@ -1378,7 +1479,7 @@ function redrawCert(){
   }
 }
 function savePng(){
-  var nm=(document.getElementById('nameInput').value.trim()||'김서우');
+  var nm=(document.getElementById('nameInput').value.trim()||'000');
   try{
     var url=certCanvas.toDataURL('image/png');
     var a=document.createElement('a');
@@ -1473,7 +1574,7 @@ document.getElementById('nameInput').addEventListener('input',function(){
   redrawCert();
 });
 document.getElementById('nameInput').addEventListener('change',function(){
-  var v=this.value.trim()||'김서우';
+  var v=this.value.trim()||'000';
   this.value=v;save.name=v;persistSave();redrawCert();
 });
 
@@ -1534,6 +1635,7 @@ loadSave();
 resize();
 buildLevel();
 buildLevelGrid();
+buildFontButtons();
 state.mode=save.mode;
 state.bestStage=Math.max(save.best,save.checkpoint);
 state.checkpoint=save.checkpoint;
@@ -1560,6 +1662,10 @@ window.__game={
   forceClear:function(){state.playTime=Math.max(state.playTime,754);state.mistakes=Math.max(state.mistakes,7);onClear();},
   openCertificate:openCertificate,
   certCanvas:certCanvas,
+  certFonts:CERT_FONTS,
+  setCertFont:setCertFont,
+  getCertFont:curCertFontId,
+  certPng:function(){return certCanvas.toDataURL('image/png');},
   toast:toast,
   reachReport:function(){
     var bad=[],prev=null;
