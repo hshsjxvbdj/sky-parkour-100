@@ -139,6 +139,10 @@
   .nameRow input:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.18);}
   .certWrap{border-radius:18px;overflow:hidden;box-shadow:0 14px 34px rgba(8,60,95,.22);background:#dff2ff;}
   #certCanvas{display:block;width:100%;height:auto;}
+  /* 넓은 화면에서는 HUD · 조작버튼을 중앙 기둥 폭에 맞춤 */
+  @media (min-width:760px){
+    #hud,#touch{left:50%;right:auto;transform:translateX(-50%);width:100%;max-width:660px;}
+  }
   .flash{position:fixed;inset:0;background:rgba(255,90,110,.4);z-index:25;pointer-events:none;opacity:0;}
   .flash.on{animation:fl .38s ease-out;}
   @keyframes fl{0%{opacity:.9}100%{opacity:0}}
