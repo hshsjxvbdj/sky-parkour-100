@@ -29,6 +29,27 @@
   #stageMax{font-size:14px;font-weight:800;color:#7ba9c2;}
   #stagePill .unit{font-size:10px;font-weight:800;color:#5f93ae;margin-left:3px;}
   #hudRight{margin-left:auto;display:flex;gap:6px;}
+  .hudLeft{display:flex;gap:6px;align-items:flex-start;}
+  #ticketPill{padding:7px 12px;border-radius:16px;font-size:13px;font-weight:900;letter-spacing:-.2px;
+    background:linear-gradient(180deg,#fef3c7,#fde68a);border:1.5px solid #fcd34d;color:#78350f;
+    box-shadow:0 8px 18px rgba(180,120,10,.22);font-variant-numeric:tabular-nums;}
+  #ticketPill b{font-weight:900;}
+  #ticketPill.low{background:linear-gradient(180deg,#ffe4e6,#fecdd3);border-color:#fda4af;color:#9f1239;}
+
+  /* ---------- 이용권 잠금 화면 ---------- */
+  .overlay.gate{z-index:40;background:rgba(186,230,253,.86);}
+  .card.gate-card{max-width:390px;text-align:center;}
+  .gate-emoji{font-size:44px;line-height:1;margin:4px 0 6px;filter:drop-shadow(0 8px 14px rgba(10,80,120,.22));}
+  .ticket-input{width:100%;padding:14px 12px;border-radius:16px;border:2px solid #bae6fd;background:#fff;
+    font-family:inherit;font-size:17px;font-weight:900;letter-spacing:1.2px;color:#0b4a6b;text-align:center;
+    text-transform:uppercase;outline:none;}
+  .ticket-input:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.2);background:#f7fdff;}
+  .gate-msg{min-height:18px;margin:9px 0 0;font-size:12px;font-weight:800;color:#b91c1c;line-height:1.4;}
+  .gate-msg.ok{color:#15803d;}
+  .gate-note{margin:12px 0 0;font-size:10.5px;font-weight:700;color:#6ba3bf;line-height:1.5;}
+  .gate-link{display:inline-block;margin-top:11px;font-size:11.5px;font-weight:900;color:#0284c7;
+    text-decoration:none;background:#eaf7ff;border:1.5px solid #cbe9fb;border-radius:13px;padding:9px 12px;}
+  .gate-link:active{background:#dcf0ff;}
   .hbtn{pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
     width:47px;height:49px;padding:0;border-radius:15px;cursor:pointer;font-family:inherit;
     background:rgba(255,255,255,.9);border:1.5px solid #fff;
@@ -156,6 +177,10 @@
     box-shadow:0 0 0 2.5px rgba(56,189,248,.18);}
   .fontBtn.sel .fSample{color:#0284c7;}
   #certCanvas{display:block;width:100%;height:auto;}
+  #certImg{display:none;width:100%;height:auto;-webkit-touch-callout:default;touch-callout:default;
+    user-select:auto;-webkit-user-select:auto;}
+  .certHint{font-size:11.5px;line-height:1.5;font-weight:800;color:#3f86a8;text-align:center;
+    margin:9px 2px 0;padding:8px 10px;border-radius:12px;background:#eef9ff;border:1px solid #d7eefc;}
   /* 넓은 화면에서는 HUD · 조작버튼을 중앙 기둥 폭에 맞춤 */
   @media (min-width:760px){
     #hud,#touch{left:50%;right:auto;transform:translateX(-50%);width:100%;max-width:660px;}
@@ -169,9 +194,27 @@
 <canvas id="game"></canvas>
 <div class="flash" id="flash"></div>
 
+<!-- 이용권 코드 잠금 화면 -->
+<div class="overlay show gate" id="gate">
+  <div class="card gate-card">
+    <div class="gate-emoji">🎟️</div>
+    <h1>이용권 코드</h1>
+    <p class="sub">스머프 영어 퀘스트에서 받은 이용권 코드를 넣으면 열려!</p>
+    <input id="gateInput" class="ticket-input" type="text" inputmode="text" autocomplete="off"
+      autocapitalize="characters" spellcheck="false" placeholder="MC-20-261211-ABCD-EFGH" maxlength="24">
+    <p class="gate-msg" id="gateMsg"></p>
+    <button id="gateGo" class="big">🎟️ 이용권으로 입장하기</button>
+    <p class="gate-note">이용권은 발급한 날과 다음 날 23:59까지 · 하루 2번까지 등록돼요</p>
+    <a class="gate-link" href="https://roblox-smurf-quest.pages.dev" target="_blank" rel="noopener">📘 스머프 영어 퀘스트에서 코드 받기</a>
+  </div>
+</div>
+
 <div id="hud">
   <div id="hudTop">
     <div id="stagePill"><span id="stageNow">1</span><span class="slash">/</span><span id="stageMax">100</span><span class="unit">단계</span></div>
+    <div class="hudLeft">
+      <div id="ticketPill" style="display:none">⏳ <b id="ticketLeft">00:00</b></div>
+    </div>
     <div id="hudRight">
       <button class="hbtn" id="modeBtn"><span class="ico" id="modeIco">🏃</span><span class="lbl" id="modeLbl">점프</span></button>
       <button class="hbtn" id="mapBtn"><span class="ico">🧭</span><span class="lbl">단계</span></button>
@@ -212,9 +255,9 @@
     <button id="startBtn" class="big">▶ 시작하기</button>
     <div class="row2">
       <button id="mapBtn2" class="ghost">🧭 단계 선택</button>
-      <button id="certPrevBtn" class="ghost">🏆 상장 미리보기</button>
-    </div>
+      </div>
     <p class="tip">← → 이동 · ↑ / 스페이스 점프<br>모바일은 화면 아래 버튼 · 체크포인트는 자동 저장</p>
+    <p class="tip">🎟️ 이용권은 <a href="https://roblox-smurf-quest.pages.dev" target="_blank" rel="noopener" style="color:#0284c7;font-weight:900">스머프 영어 퀘스트</a>에서 받아요<br>발급한 날과 다음 날까지만 쓸 수 있어요</p>
   </div>
 </div>
 
@@ -224,7 +267,6 @@
     <div class="head"><h2>🧭 단계 선택</h2><button class="closeX" data-close="levelScreen">✕</button></div>
     <p class="sub2">체크포인트를 밟은 단계부터 바로 시작할 수 있어.</p>
     <div id="levelGrid"></div>
-    <button id="levelCertBtn" class="ghost full">🏆 상장 미리보기</button>
   </div>
 </div>
 
@@ -234,12 +276,12 @@
     <div class="head"><h2 id="certTitle">🏆 상장</h2><button class="closeX" data-close="certScreen">✕</button></div>
     <div class="nameRow"><label for="nameInput">받는 사람</label><input id="nameInput" maxlength="10" value="000" placeholder="000"></div>
     <div class="fontRow"><span class="fontLbl">글씨체</span><div class="fontBtns" id="fontBtns"></div></div>
-    <div class="certWrap"><canvas id="certCanvas" width="1000" height="1400"></canvas></div>
+    <div class="certWrap"><img id="certImg" alt="100단계 파쿠르 정복 상장"><canvas id="certCanvas" width="1000" height="1400"></canvas></div>
     <div class="row2">
       <button id="savePngBtn" class="big" style="margin-top:11px">💾 PNG로 저장</button>
       <button id="certAgainBtn" class="ghost" style="margin-top:11px">↺ 다시 도전</button>
     </div>
-    <p class="tip">저장이 안 되면 상장 그림을 길게 눌러서 저장해 줘.</p>
+    <p class="certHint" id="certHint">그림을 꾹 누르면 저장할 수 있어. 저장이 안 되면 크롬으로 열어 봐!</p>
   </div>
 </div>
 
@@ -322,9 +364,17 @@ function buildLevel(){
   var x=WORLD_W*0.5, dir=1;
   for(var n=1;n<=LEVELS;n++){
     var base=-(n-1)*STAGE_H;
+    var up=(n-1)/(LEVELS-1);           /* 0 = 1단계(넉넉함) → 1 = 100단계(아슬아슬) */
     for(var i=0;i<6;i++){
       var top=base-HEIGHTS[i];
-      var w=(i===0)?98:(64+Math.round(R()*22));
+      var w;
+      if(i===0){
+        w=Math.round(98-14*up);          /* 체크포인트(깃발) 발판: 98 → 84, 밟기 편한 폭 유지 */
+      }else{
+        var wR=R();                     /* 폭 난수 (난수 순서는 예전과 같게 유지) */
+        var spread=Math.round(16-8*up);  /* 폭 편차도 함께 줄어듬 */
+        w=Math.round(78-32*up+(wR-0.5)*spread);
+      }
       var kind='static',mv=null,roller=false;
 
       if(!(n===1&&i===0)){
@@ -341,8 +391,10 @@ function buildLevel(){
       if(i===1&&n%6===0)kind='pad';
 
       var spikes=null;
-      if(i===3&&n>=3&&n%3===0&&kind==='static'){w=106;spikes=(R()<0.5)?'L':'R';}
-      if(i===4&&n>=14&&n%5===3){roller=true;w=Math.max(w,142);}
+      if(i===3&&n>=3&&n%3===0&&kind==='static'){w=Math.round(106-18*up);spikes=(R()<0.5)?'L':'R';}
+      if(i===4&&n>=14&&n%5===3){roller=true;w=Math.max(w,Math.round(142-20*up));}
+      w=Math.max(w,42);                  /* 최소 폭 보장: 충분히 밟고 올라갈 수 있는 한계 */
+      if(i===3&&n>=55&&n%3===1){w=Math.max(w,72);}   /* 회전 톱날 발판은 밟고 설 공간을 넓게 유지 */
 
       var plat={stage:n,i:i,cx:x,baseCx:x,top:top,curTop:top,px:x,py:top,w:w,kind:kind,mv:mv,
         isEntry:(i===0),phase:'idle',t:0,isSummit:false,padCool:0};
@@ -458,8 +510,8 @@ function physics(dt){
     if(Math.abs(p.vx)>maxSpd)p.vx=Math.sign(p.vx)*maxSpd;
     p.facing=dir;
   }else{
-    var fr=p.onGround?9:1.7;
-    p.vx-=p.vx*Math.min(1,fr*dt);
+    /* 좌우 입력을 떼면 그 자리에서 바로 정지 (관성·미끄러짐 없음) */
+    p.vx=0;
   }
 
   p.vy+=GRAV*dt;
@@ -1148,13 +1200,13 @@ function onClear(){
   },170);
   setTimeout(function(){
     document.getElementById('clearBanner').classList.remove('show');
-    openCertificate(false);
+    openCertificate();
   },2500);
 }
 
 /* ===================== 상장 ===================== */
 var certCanvas=document.getElementById('certCanvas');
-var certState={preview:true};
+var certState={};
 
 /* ---- 상장 글씨체 ---- */
 var CERT_FONTS=[
@@ -1423,113 +1475,327 @@ function drawCertificate(opts){
   g.fillStyle='rgba(61,140,174,.85)';
   g.fillText('하늘색 100단계 파쿠르 · 100 / 100 FLOORS · '+name+' 님의 도전 기록',500,1322);
 
-  // 미리보기 워터마크
-  if(opts.preview){
-    g.save();
-    g.translate(500,Hc/2+40);g.rotate(-0.28);
-    g.textAlign='center';
-    g.font='900 '+FS(96)+'px '+FAM;
-    g.fillStyle='rgba(2,132,199,.10)';
-    g.fillText('미리보기',0,0);
-    g.restore();
-  }
+  /* 그린 그림을 <img>로도 보여 준다 (모바일에서 꾹 눌러 저장할 수 있게) */
+  refreshCertImage();
 }
 
-function openCertificate(preview){
-  certState.preview=!!preview;
+function openCertificate(){
   var el=document.getElementById('nameInput');
   el.value=save.name||'000';
   updateFontButtons();
   applyFontToInput();
   loadCertFonts();
-  var stats;
-  if(preview){
-    stats=(save.last&&save.last.time)?save.last:null;
-    drawCertificate({
-      name:el.value,
-      stageValue:'100단계',
-      timeValue:stats?fmtTime(stats.time):'-',
-      missValue:stats?(stats.mistakes+'회'):'-',
-      preview:true
-    });
-  }else{
-    var cs=state.clearStats||{time:0,mistakes:0};
-    drawCertificate({
-      name:el.value,
-      stageValue:'100단계 완주',
-      timeValue:fmtTime(cs.time),
-      missValue:cs.mistakes+'회',
-      preview:false
-    });
-  }
+  var cs=state.clearStats||{time:0,mistakes:0};
+  drawCertificate({
+    name:el.value,
+    stageValue:'100단계 완주',
+    timeValue:fmtTime(cs.time),
+    missValue:cs.mistakes+'회'
+  });
   document.getElementById('certTitle').textContent='🏆 100단계 파쿠르 정복 상장';
   openOverlay('certScreen');
 }
 function redrawCert(){
   var el=document.getElementById('nameInput');
   var nm=el.value.trim()||'000';
-  if(certState.preview){
-    var stats=(save.last&&save.last.time)?save.last:null;
-    drawCertificate({name:nm,stageValue:'100단계',timeValue:stats?fmtTime(stats.time):'-',
-      missValue:stats?(stats.mistakes+'회'):'-',preview:true});
-  }else{
-    var cs=state.clearStats||{time:0,mistakes:0};
-    drawCertificate({name:nm,stageValue:'100단계 완주',timeValue:fmtTime(cs.time),
-      missValue:cs.mistakes+'회',preview:false});
+  var cs=state.clearStats||{time:0,mistakes:0};
+  drawCertificate({name:nm,stageValue:'100단계 완주',timeValue:fmtTime(cs.time),
+    missValue:cs.mistakes+'회'});
+}
+
+/* ---- 상장 PNG 저장: 공유시트 → 다운로드 → 그림 꾹 누르기 ---- */
+var certPngUrl='';
+var certBlobCache=null;
+function certFileName(){
+  var el=document.getElementById('nameInput');
+  var nm=((el&&el.value)||'').trim()||'000';
+  return '하늘색_100단계_파쿠르_상장_'+nm+'.png';
+}
+function refreshCertImage(){
+  var img=document.getElementById('certImg');
+  try{ certPngUrl=certCanvas.toDataURL('image/png'); }catch(e){ certPngUrl=''; }
+  if(img&&certPngUrl){
+    img.src=certPngUrl;
+    img.style.display='block';
+    certCanvas.style.display='none';
+  }
+  certBlobCache=null;
+  if(certCanvas.toBlob){
+    try{
+      certCanvas.toBlob(function(b){
+        if(!b)return;
+        try{ certBlobCache=(typeof File!=='undefined')?new File([b],certFileName(),{type:'image/png'}):b; }
+        catch(err){ certBlobCache=b; }
+      },'image/png');
+    }catch(e){}
   }
 }
+function certImageFile(cb){
+  if(certBlobCache){cb(certBlobCache);return;}
+  if(certCanvas.toBlob){
+    try{
+      certCanvas.toBlob(function(b){
+        if(!b){cb(null);return;}
+        var f=b;
+        try{ if(typeof File!=='undefined')f=new File([b],certFileName(),{type:'image/png'}); }catch(e){}
+        cb(f);
+      },'image/png');
+    }catch(e){cb(null);}
+  }else{cb(null);}
+}
+function certDownload(){
+  var url=certPngUrl;
+  if(!url){try{url=certCanvas.toDataURL('image/png');}catch(e){url='';}}
+  if(!url)return false;
+  var a=document.createElement('a');
+  a.href=url;a.download=certFileName();a.rel='noopener';
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){try{document.body.removeChild(a);}catch(e){}},0);
+  return true;
+}
+var CERT_SAVE_HINT='저장이 안 되면 상장 그림을 꾹 눌러 저장하거나 크롬으로 열어 봐!';
+function showCertHint(msg){
+  var h=document.getElementById('certHint');
+  if(!h)return;
+  h.textContent=msg;
+  h.style.background='#fff6dd';h.style.borderColor='#ffe3a3';h.style.color='#a16207';
+  setTimeout(function(){h.style.background='';h.style.borderColor='';h.style.color='';},3600);
+}
 function savePng(){
-  var nm=(document.getElementById('nameInput').value.trim()||'000');
-  try{
-    var url=certCanvas.toDataURL('image/png');
-    var a=document.createElement('a');
-    a.href=url;
-    a.download='하늘색_100단계_파쿠르_상장_'+nm+'.png';
-    document.body.appendChild(a);a.click();document.body.removeChild(a);
-    toast('🖼 상장 PNG를 저장했어!');
-  }catch(e){
-    toast('저장이 안 되면 그림을 길게 눌러 저장해 줘');
+  certImageFile(function(file){
+    var canShare=false;
+    try{ canShare=!!(file&&navigator&&navigator.canShare&&navigator.share&&navigator.canShare({files:[file]})); }
+    catch(e){ canShare=false; }
+    if(canShare){
+      try{
+        navigator.share({files:[file],title:'100단계 파쿠르 정복 상장',text:'하늘색 100단계 파쿠르 정복 상장이야!'})
+          .then(function(){ toast('🖼 상장 PNG를 저장했어!'); })
+          .catch(function(err){
+            if(err&&err.name==='AbortError')return;
+            certDownload();toast('🖼 PNG를 내려받았어');showCertHint(CERT_SAVE_HINT);
+          });
+        return;
+      }catch(e){}
+    }
+    certDownload();
+    toast('🖼 PNG를 내려받았어');
+    showCertHint(CERT_SAVE_HINT);
+  });
+}
+
+/* ===================== 이용권 코드 (블록크래프트 guard.js 와 같은 FNV-1a 체크섬) ===================== */
+var TICKET_SALT='BLOCKCRAFT_2026_KIDS';
+var TICKET_MINS=[5,10,15,20,25,30,45,60];
+var TICKET_END_KEY='sky_parkour_ticket_end_v2';
+var TICKET_LOG_KEY='sky_parkour_ticket_log_v2';
+var TICKET_MAX_PER_DAY=2;
+var ticketEnd=0,ticketTick=0,gateLocked=true;
+
+function ticketHash(minutes,ymd,rand4){
+  var s=String(minutes)+':'+String(ymd)+':'+String(rand4).toUpperCase()+':'+TICKET_SALT;
+  var h=0x811c9dc5;
+  for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193);}
+  return ((h>>>0).toString(36).toUpperCase()+'0000').slice(0,4);
+}
+function kstYmd(ms){
+  var t=new Date((ms===undefined||ms===null?Date.now():Number(ms))+9*3600*1000);
+  var p=function(n){return ('0'+n).slice(-2);};
+  return String(t.getUTCFullYear()).slice(-2)+p(t.getUTCMonth()+1)+p(t.getUTCDate());
+}
+function ymdDayNum(ymd){
+  var s=String(ymd||'');
+  if(!/^\d{6}$/.test(s))return NaN;
+  return Math.floor(Date.UTC(2000+parseInt(s.slice(0,2),10),parseInt(s.slice(2,4),10)-1,parseInt(s.slice(4,6),10))/86400000);
+}
+function todayDayNum(){return Math.floor((Date.now()+9*3600*1000)/86400000);}
+function ticketLog(){
+  try{var v=JSON.parse(localStorage.getItem(TICKET_LOG_KEY)||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}
+}
+function ticketLogSave(l){try{localStorage.setItem(TICKET_LOG_KEY,JSON.stringify(l.slice(-300)));}catch(e){}}
+function ticketUsedToday(){
+  var y=kstYmd(),l=ticketLog(),n=0;
+  for(var i=0;i<l.length;i++){if(l[i]&&l[i].d===y)n++;}
+  return n;
+}
+function ticketCheck(raw){
+  var code=String(raw||'').toUpperCase().replace(/[\s]/g,'');
+  if(!code)return {ok:false,msg:'이용권 코드를 넣어 줘'};
+  if(/^MC-\d{1,2}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code))return {ok:false,msg:'발급일이 없는 예전 코드라 이제 쓸 수 없어'};
+  var m=code.match(/^MC-(\d{1,2})-(\d{6})-([A-Z0-9]{4})-([A-Z0-9]{4})$/);
+  if(!m)return {ok:false,msg:'코드 모양을 확인해 줘 (MC-20-261211-ABCD-EFGH)'};
+  var mins=parseInt(m[1],10),ymd=m[2],rand=m[3],hash=m[4];
+  if(TICKET_MINS.indexOf(mins)===-1)return {ok:false,msg:'코드를 확인해 줘'};
+  if(ticketHash(mins,ymd,rand)!==hash)return {ok:false,msg:'코드가 맞지 않아'};
+  var d=ymdDayNum(ymd),t=todayDayNum();
+  if(isNaN(d))return {ok:false,msg:'발급일을 확인할 수 없는 코드야'};
+  if(d>t)return {ok:false,msg:'아직 쓸 수 없는 코드야'};
+  if(t-d>1)return {ok:false,msg:'기간이 지나서 못 쓰는 코드야 (발급한 날과 다음 날 23:59까지)'};
+  var log=ticketLog();
+  for(var i=0;i<log.length;i++){if(log[i]&&log[i].c===code)return {ok:false,msg:'이미 사용한 코드야'};}
+  if(ticketUsedToday()>=TICKET_MAX_PER_DAY)return {ok:false,msg:'오늘은 이미 2번 등록했어. 내일 새 코드로 해 줘'};
+  return {ok:true,code:code,minutes:mins};
+}
+function ticketMarkUsed(code){
+  var l=ticketLog();
+  l.push({d:kstYmd(),c:code});
+  ticketLogSave(l);
+}
+function ticketStart(minutes){
+  var now=Date.now();
+  var base=(ticketEnd&&ticketEnd>now)?ticketEnd:now;
+  ticketEnd=base+minutes*60000;
+  try{localStorage.setItem(TICKET_END_KEY,String(ticketEnd));}catch(e){}
+  updateTicketUI();
+}
+function ticketRestore(){
+  try{var v=parseInt(localStorage.getItem(TICKET_END_KEY)||'0',10);if(v&&v>Date.now())ticketEnd=v;}catch(e){}
+}
+function updateTicketUI(){
+  var pill=document.getElementById('ticketPill'),left=document.getElementById('ticketLeft');
+  if(!pill||!left)return;
+  var ms=ticketEnd-Date.now();
+  if(ms<=0){
+    if(ticketEnd){
+      ticketEnd=0;
+      try{localStorage.removeItem(TICKET_END_KEY);}catch(e){}
+      gateShow('timeup');
+    }
+    pill.style.display='none';
+    return;
   }
+  pill.style.display='';
+  var s=Math.ceil(ms/1000),mm=Math.floor(s/60),ss=s%60;
+  left.textContent=(mm<10?'0':'')+mm+':'+(ss<10?'0':'')+ss;
+  if(ms<60000)pill.classList.add('low');else pill.classList.remove('low');
+}
+function gateShow(reason){
+  gateLocked=true;
+  closeOverlays();
+  var gate=document.getElementById('gate');
+  if(gate)gate.classList.add('show');
+  var msg=document.getElementById('gateMsg');
+  if(msg){
+    msg.textContent=(reason==='timeup')?'⏳ 이용권 시간이 끝났어! 새 코드를 넣어 줘':' ';
+    msg.className='gate-msg';
+  }
+  var gi=document.getElementById('gateInput');
+  if(gi){gi.value='';setTimeout(function(){try{gi.focus();}catch(e){}},150);}
+}
+function gateHide(){
+  gateLocked=false;
+  var gate=document.getElementById('gate');
+  if(gate)gate.classList.remove('show');
+  var msg=document.getElementById('gateMsg');
+  if(msg){msg.textContent='';}
+}
+function gateSubmit(){
+  var el=document.getElementById('gateInput'),msg=document.getElementById('gateMsg');
+  var res=ticketCheck(el?el.value:'');
+  if(!res.ok){
+    if(msg){msg.textContent='⚠️ '+res.msg;msg.className='gate-msg';}
+    if(el){el.value='';try{el.focus();}catch(e){}}
+    return;
+  }
+  ticketMarkUsed(res.code);
+  ticketStart(res.minutes);
+  gateHide();
+  toast('🎟️ '+res.minutes+'분 이용권이 켜졌어!');
+  if(state.phase==='start')openOverlay('startScreen');
 }
 
 /* ===================== 입력 ===================== */
-function bindHold(el,on){
-  el.addEventListener('pointerdown',function(e){
+var holdState={left:{ids:{},el:null},right:{ids:{},el:null}};
+var keys={left:false,right:false};
+function heldCount(ids){var n=0;for(var k in ids){if(ids[k])n++;}return n;}
+/* 터치(여러 손가락) + 키보드 어느 쪽이든 누른 동안만 이동 */
+function syncInput(){
+  input.left=keys.left||heldCount(holdState.left.ids)>0;
+  input.right=keys.right||heldCount(holdState.right.ids)>0;
+}
+function bindHold(el,key){
+  var st=holdState[key];
+  st.el=el;
+  function press(e){
     e.preventDefault();
+    st.ids[e.pointerId]=1;
     try{el.setPointerCapture(e.pointerId);}catch(err){}
-    el.classList.add('down');on(true);
-  });
-  function up(e){el.classList.remove('down');on(false);}
-  el.addEventListener('pointerup',up);
-  el.addEventListener('pointercancel',up);
-  el.addEventListener('pointerleave',up);
+    el.classList.add('down');
+    syncInput();
+  }
+  function release(e){
+    if(e&&e.pointerId!==undefined&&e.pointerId!==null)delete st.ids[e.pointerId];
+    else st.ids={};
+    if(!heldCount(st.ids))el.classList.remove('down');
+    syncInput();
+  }
+  el.addEventListener('pointerdown',press);
+  el.addEventListener('pointerup',release);
+  el.addEventListener('pointercancel',release);
+  el.addEventListener('pointerleave',release);
+  el.addEventListener('lostpointercapture',release);
   el.addEventListener('contextmenu',function(e){e.preventDefault();});
 }
-bindHold(document.getElementById('btnLeft'),function(v){input.left=v;});
-bindHold(document.getElementById('btnRight'),function(v){input.right=v;});
+function releaseAllHolds(){
+  holdState.left.ids={};holdState.right.ids={};
+  keys.left=false;keys.right=false;
+  if(holdState.left.el)holdState.left.el.classList.remove('down');
+  if(holdState.right.el)holdState.right.el.classList.remove('down');
+  syncInput();
+}
+/* 캡처가 풀리거나 손가락이 화면을 떠나도 방향 입력이 남지 않게 */
+function clearPointer(e){
+  if(!e||e.pointerId===undefined||e.pointerId===null)return;
+  var changed=false;
+  ['left','right'].forEach(function(k){
+    var st=holdState[k];
+    if(st.ids[e.pointerId]){delete st.ids[e.pointerId];changed=true;if(!heldCount(st.ids)&&st.el)st.el.classList.remove('down');}
+  });
+  if(changed)syncInput();
+}
+document.addEventListener('pointerup',clearPointer,true);
+document.addEventListener('pointercancel',clearPointer,true);
+window.addEventListener('touchend',function(e){
+  if(!e||!e.touches||e.touches.length===0)releaseAllHolds();
+},true);
+window.addEventListener('touchcancel',function(){releaseAllHolds();},true);
+document.addEventListener('visibilitychange',function(){if(document.hidden)releaseAllHolds();});
+bindHold(document.getElementById('btnLeft'),'left');
+bindHold(document.getElementById('btnRight'),'right');
 var btnJump=document.getElementById('btnJump');
 btnJump.addEventListener('pointerdown',function(e){e.preventDefault();btnJump.classList.add('down');tryJump();});
-['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(function(ev){
   btnJump.addEventListener(ev,function(){btnJump.classList.remove('down');});
 });
 btnJump.addEventListener('contextmenu',function(e){e.preventDefault();});
 
 window.addEventListener('keydown',function(e){
   var k=(e.key||'').toLowerCase();
-  if(k==='arrowleft'||k==='a'){input.left=true;e.preventDefault();}
-  else if(k==='arrowright'||k==='d'){input.right=true;e.preventDefault();}
+  if(k==='arrowleft'||k==='a'){keys.left=true;syncInput();e.preventDefault();}
+  else if(k==='arrowright'||k==='d'){keys.right=true;syncInput();e.preventDefault();}
   else if(k==='arrowup'||k==='w'||k===' '||k==='spacebar'){
     if(!e.repeat)tryJump();e.preventDefault();
   }else if(k==='r'){resetRun();}
 },{passive:false});
 window.addEventListener('keyup',function(e){
   var k=(e.key||'').toLowerCase();
-  if(k==='arrowleft'||k==='a')input.left=false;
-  else if(k==='arrowright'||k==='d')input.right=false;
+  if(k==='arrowleft'||k==='a'){keys.left=false;syncInput();}
+  else if(k==='arrowright'||k==='d'){keys.right=false;syncInput();}
 });
-window.addEventListener('blur',function(){input.left=false;input.right=false;});
+window.addEventListener('blur',function(){releaseAllHolds();});
 
 /* ===================== 버튼 연결 ===================== */
+var gateGoBtn=document.getElementById('gateGo');
+if(gateGoBtn)gateGoBtn.addEventListener('click',gateSubmit);
+var gateInputEl=document.getElementById('gateInput');
+if(gateInputEl){
+  gateInputEl.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.keyCode===13){e.preventDefault();gateSubmit();}
+  });
+  gateInputEl.addEventListener('input',function(){
+    var v=String(this.value||'').toUpperCase().replace(/[^A-Z0-9-]/g,'');
+    if(v!==this.value)this.value=v;
+  });
+}
 document.getElementById('startBtn').addEventListener('click',function(){
   closeOverlays();
   var from=1;
@@ -1560,8 +1826,6 @@ document.querySelectorAll('.modeCard').forEach(function(c){
     updateModeUI();
   });
 });
-document.getElementById('certPrevBtn').addEventListener('click',function(){openCertificate(true);});
-document.getElementById('levelCertBtn').addEventListener('click',function(){openCertificate(true);});
 document.getElementById('savePngBtn').addEventListener('click',savePng);
 document.getElementById('certAgainBtn').addEventListener('click',function(){
   closeOverlays();
@@ -1587,6 +1851,9 @@ function frame(ts){
   if(dt<0)dt=0;
 
   var playing=(state.phase==='play'&&!overlayOpen()&&!TEST_PAUSE);
+
+  ticketTick+=dt;
+  if(ticketTick>0.4){ticketTick=0;updateTicketUI();}
 
   if(playing){
     state.time+=dt;
@@ -1647,12 +1914,29 @@ player.x=WORLD_W/2;player.y=-13;
 camY=player.y-visH*0.60;
 if(camY>-visH*0.40)camY=-visH*0.40;
 
+/* 이용권: 남은 시간이 있으면 바로 시작, 없으면 잠금 화면 */
+ticketRestore();
+updateTicketUI();
+if(ticketEnd>Date.now()){
+  var gateEl=document.getElementById('gate');
+  if(gateEl)gateEl.classList.remove('show');
+  gateLocked=false;
+}else{
+  document.getElementById('gateInput').value='';
+  document.getElementById('gateMsg').textContent='';
+}
+
 requestAnimationFrame(frame);
 
 /* ===================== 테스트 훅 ===================== */
 window.__game={
-  player:player,state:state,platforms:platforms,hazards:hazards,flags:flags,
+  player:player,state:state,platforms:platforms,hazards:hazards,flags:flags,input:input,
   startRun:startRun,
+  ticketCheck:ticketCheck,ticketHash:ticketHash,ticketStart:ticketStart,ticketUsedToday:ticketUsedToday,
+  ticketLog:ticketLog,ticketMarkUsed:ticketMarkUsed,gateShow:gateShow,gateHide:gateHide,gateSubmit:gateSubmit,
+  kstYmd:kstYmd,ymdDayNum:ymdDayNum,
+  getTicketEnd:function(){return ticketEnd;},setTicketEnd:function(v){ticketEnd=v;updateTicketUI();},
+  updateTicketUI:updateTicketUI,isGateLocked:function(){return gateLocked;},
   setMode:function(m){state.mode=m;save.mode=m;updateModeUI();},
   teleportStage:function(n){
     state.checkpoint=clamp(n,1,LEVELS);
