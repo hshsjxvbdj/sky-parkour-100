@@ -1768,7 +1768,14 @@ btnJump.addEventListener('pointerdown',function(e){e.preventDefault();btnJump.cl
 });
 btnJump.addEventListener('contextmenu',function(e){e.preventDefault();});
 
+/* 입력칸(이용권 코드·이름)에 글을 쓸 때는 게임 키를 가로착지 않는다 */
+function isTypingTarget(t){
+  if(!t)return false;
+  var tag=(t.tagName||'').toUpperCase();
+  return tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||t.isContentEditable===true;
+}
 window.addEventListener('keydown',function(e){
+  if(isTypingTarget(e.target))return;
   var k=(e.key||'').toLowerCase();
   if(k==='arrowleft'||k==='a'){keys.left=true;syncInput();e.preventDefault();}
   else if(k==='arrowright'||k==='d'){keys.right=true;syncInput();e.preventDefault();}
@@ -1777,6 +1784,7 @@ window.addEventListener('keydown',function(e){
   }else if(k==='r'){resetRun();}
 },{passive:false});
 window.addEventListener('keyup',function(e){
+  if(isTypingTarget(e.target))return;
   var k=(e.key||'').toLowerCase();
   if(k==='arrowleft'||k==='a'){keys.left=false;syncInput();}
   else if(k==='arrowright'||k==='d'){keys.right=false;syncInput();}
